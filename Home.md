@@ -4,7 +4,7 @@ Welcome to the review_classifier wiki!
 
 -   [진행단계](#1-진행단계)
 -   [배경지식](#2-배경지식)
--   [functions.py]
+-   [functions.py](#3-functionspy)
 -   [crawling_reviews.py]
 -   [main.py]
 
@@ -123,7 +123,9 @@ from functions import *
 **요약**
 |함수|인자|리턴값|
 |---|---|---|
-|login()|(string) id, (string) pw|(webdriver) driver|
+|login(id, pw)|(string) id, (string) pw|(webdriver) driver|
+|ran_sleep()|null|null|
+|get_review(driver, class_num)|(webdriver) driver, (string) class_num|(list) review|
 
 ## 1. login(string id, string pw)
 
@@ -144,8 +146,41 @@ driver = functions.login(id, pw)
 
 이 함수는 랜덤한 시간(2~4초) 동안 진행을 멈추게 한다.
 
-> 가상드라이버에서 로그인하고, 강평 페이지를 찾아가는 과정에서 너무 빨리 진행하면 자동화 봇이라는 것을 에브리타임 측에서 알아채고 계정을 막아버릴 것이다... 때문에 중간에 한번씩 쉬어주려고 만든 함수다
+> 가상드라이버에서 로그인하고, 강평 페이지를 찾아가는 과정에서 너무 빨리 진행하면 자동화 봇이라는 것을 에브리타임 측에서 알아채고 계정을 막아버릴 것이다... 때문에 중간에 한번씩 쉬어주려고 만든 함수다. 근데 다른 함수들에 이미 넣어놔서 이걸 main에서 쓸 일은 없다!
 
 리턴값: 없음
 
-## 3.
+## 3. get_review(webdriver driver, string class_num)
+
+강평을 불러오는 함수.
+
+> beautifulsoup 패키지를 이용해서 class_num에 맞는 강평 페이지의 html소스를 가져온다. 거기서 강평 부분만 자르고, string으로 바꿔서 리스트로 저장한다.
+
+-   여기서 driver는 위의 login() 함수에서 리턴된 '로그인이 적용된' webdriver 상태여야한다.
+-   리턴값: list
+
+```python
+review = functions.get_review(driver, "43666")
+```
+
+## 4. get_token(list review_list)
+
+# 4. crawling_reviews.py
+
+학습 데이터 생성을 위해 6개 강의의 강평을 가져와서 csv 파일로 저장하는 코드이다.
+
+# 5. main.py
+
+실제로 작성해야 할 코드. 이 코드는 두 가지 부분으로 나눌 수 있다.
+
+-   사용자의 id, pw 입력받고 강평을 보고싶은 강의의 번호를 입력받아서 강평을 list로 저장한다.
+-   labeled된 데이터 csv파일을 가져와서 긍정적 강평과 부정적 강평 개수를 출력한다.
+
+**만드는 과정**
+
+-   [ ] 사용자 id, pw 입력받기
+-   [ ] 강평 번호 입력받기
+-   [ ] 로그인하고 강평 받아오기(functions 모듈 이용)
+-   [ ] 강평 토큰화, 전처리(functions 모듈 이용)
+-   [ ] 각 강평이 긍정적인지 부정적인지 베이즈정리 이용해서 계산
+-   [ ] 긍정적/부정적 강평 개수, 비율 출력
