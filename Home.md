@@ -11,9 +11,9 @@ Welcome to the review_classifier wiki!
 # 1. 진행단계
 
 -   [x] 데이터 크롤링 => review_data.csv로 저장
--   [ ] 데이터 전처리(맞춤법, 토큰화, stemming(기본형으로), 불용어 제거)
--   [ ] 데이터 라벨링(0:부정적, 1:긍정적)
--   [ ] 나이브 베이즈 계산을 위한 긍정리뷰, 부정리뷰 bow 만들기 ([bow 설명](#1-bowbag-of-words))
+-   [x] 데이터 전처리(맞춤법, 토큰화, stemming(기본형으로), 불용어 제거)
+-   [x] 데이터 라벨링(0:부정적, 1:긍정적)
+-   [x] 나이브 베이즈 계산을 위한 긍정리뷰, 부정리뷰 bow 만들기 ([bow 설명](#1-bowbag-of-words))
     ```python
     # input
     라벨링 한 데이터 불러오기
@@ -163,24 +163,86 @@ driver = functions.login(id, pw)
 review = functions.get_review(driver, "43666")
 ```
 
-## 4. get_token(list review_list)
+## 4. get_token(list reviews)
+
+문장을 토큰화시키는 함수. 토큰화 하는 과정에서 맞춤법 검사, 불용어 제거 등의 전처리도 이루어진다.
+
+> 한국어 자연어처리를 위해 만들어진 konlpy 패키지의 okt(트위터) 모듈을 사용하였다. 이 모듈은 맞춤법 확인(normalize), 형태소 분석(tagging) 등등의 기능을 할 수 있다.
+
+-   인수: list 형태의 review
+    ```python
+    ["오늘은 참 기분이 좋은 날이다!", "배가 고파 그리고 졸린 날이야"]
+    ```
+-   리턴값: list
+    ```python
+    result = get_token(review)
+    result => [['오늘', '참', '기분', '좋다', '날'], ['배', '고프다', '그리고', '졸리다', '날']]
+    # 이런식으로 기본형(~이다 or 명사형태)으로 바뀜
+    ```
+
+## 5. correct_review(list review)
+
+맞춤법 검사 함수. get_token() 함수 안에서 이미 호출되므로 실제 사용시에는 get_token() 만으로도 맞춤법이 맞게 나옴. (물론...기능의 한계로 완벽하진 않다ㅠㅠ)
+
+> konlpy okt 모듈 사용해서 normalize.
+
+-   인수: list 형태의 review
+-   리턴값: list (spell checked)
+
+## 6. bow_and_dict(list tokenized_review)
+
+bow와 dict를 만드는 함수.
+
+```python
+# ex
+review = ["이 강의는 정말 좋네요. 하지만 이 강의는 정말 졸려요.", ...]
+...(토큰화)...
+tokenized = [["강의", "정말", "좋다", "하지만", "강의" "정말", "졸리다"], ...]
+bow, dict = bow_and_dict(tokenized)
+
+dict => {"강의": 0, "정말": 1, "좋다": 2, "하지만": 3, "졸리다": 4, ...}
+bow => [2, 2, 1, 1, 1, ...]
+```
+
+위의 참고자료에서 bow 부분을 참고해도 좋다.
+
+> 예제를 보고 이해해보자. dict는 텍스트에 나오는 단어들(또는 토큰화한 것)을 사전처럼 정리한 것이다. dict의 key는 단어(토큰)이고, value는 그 단어가 bow에서 갖는 index 값이다. 그러니까, "강의"라는 단어는 2번 나왔는데, 그것은 bow[0], 즉 bow[dict["강의"]] 값으로 표현될 수 있다.  
+> 결국 dict와 bow의 길이는 같겠고, 원래 '글'이었던 문장은 숫자의 배열(bow)로 표현할 수 있게 된다.  
+> labeling한 데이터도 이러한 과정을 거쳐 긍정적 bow, dict/ 부정적 bow, dict로 만들어 저장해놓았다.
+
+-   인수: list형태 (토큰화된)
+-   리턴값: list, dictionary (2개가 리턴되는 것임)
 
 # 4. crawling_reviews.py
 
 학습 데이터 생성을 위해 6개 강의의 강평을 가져와서 csv 파일로 저장하는 코드이다.
 
-# 5. main.py
+# 5. Bow.py
+
+라벨링 한 데이터를 가지고 전처리, 토큰화를 거친 후 긍정적 평가와 부정적 평가로 나눠서 bow와 dict를 생성함.  
+생성 결과(2개의 list, 2개의 dict)는 csv 파일(train_data.csv)로 저장함.
+
+-   저장할 때 list랑 dict를 string으로 바꿔서 저장했기 때문에 다시 불러왔을 때 list랑 dict로 바꿔줘야함. 그것과 관련해서는 [링크 참조](https://stackoverflow.com/questions/30900261/python-convert-list-of-str-to-list-of-lists) 바람.
+
+# 6. main.py
 
 실제로 작성해야 할 코드. 이 코드는 두 가지 부분으로 나눌 수 있다.
 
--   사용자의 id, pw 입력받고 강평을 보고싶은 강의의 번호를 입력받아서 강평을 list로 저장한다.
+-   사용자의 id, pw 입력받고 강평을 보고싶은 강의의 번호를 입력받아서 강평을 받아오고, 토큰화하여 bow와 dict를 만든다.
 -   labeled된 데이터 csv파일을 가져와서 긍정적 강평과 부정적 강평 개수를 출력한다.
 
-**만드는 과정**
+## **만드는 과정**
+
+역할분담하기.
+
+---
 
 -   [ ] 사용자 id, pw 입력받기
 -   [ ] 강평 번호 입력받기
 -   [ ] 로그인하고 강평 받아오기(functions 모듈 이용)
 -   [ ] 강평 토큰화, 전처리(functions 모듈 이용)
+
+---
+
 -   [ ] 각 강평이 긍정적인지 부정적인지 베이즈정리 이용해서 계산
 -   [ ] 긍정적/부정적 강평 개수, 비율 출력
