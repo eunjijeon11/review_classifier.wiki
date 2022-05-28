@@ -126,6 +126,9 @@ from functions import *
 |login(id, pw)|(string) id, (string) pw|(webdriver) driver|
 |ran_sleep()|null|null|
 |get_review(driver, class_num)|(webdriver) driver, (string) class_num|(list) review|
+|get_token(reviews)|(list) reviews|(list) token|
+|correct_review(review_list)|(list)review_list|(list) correct_spell|
+|bow_and_dict(review)|(list) review(여기는 이중 리스트가 아니다)|(list)bow, (dictionary) dict|
 
 ## 1. login(string id, string pw)
 
